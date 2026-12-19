@@ -14,6 +14,10 @@ export default defineConfig({
     port: 5173,
     allowedHosts: true,
   },
+  preview: {
+    host: true,
+    allowedHosts: true,
+  },
   build: {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
