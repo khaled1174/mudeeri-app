@@ -6,23 +6,15 @@ import { generateManagerResponse, ManagerReply } from './aiManager';
 const GEMINI_KEY_STORAGE = 'mudeeri_gemini_api_key';
 const FOUNDER_AI_CONFIG_STORAGE = 'mudeeri_founder_ai_config';
 
-export type FounderAiProvider = 'auto' | 'gemini' | 'openai' | 'openrouter';
-
 export interface FounderAiConfig {
-  provider: FounderAiProvider;
   geminiApiKey: string;
-  openaiApiKey: string;
-  openrouterApiKey: string;
   model: string;
   customSystemPrompt: string;
   unrestrictedForFounder: boolean;
 }
 
 const DEFAULT_FOUNDER_AI_CONFIG: FounderAiConfig = {
-  provider: 'auto',
   geminiApiKey: '',
-  openaiApiKey: '',
-  openrouterApiKey: '',
   model: 'gemini-2.5-flash',
   customSystemPrompt: '',
   unrestrictedForFounder: true,
@@ -66,8 +58,6 @@ export function saveFounderAiConfig(config: FounderAiConfig): void {
       ...DEFAULT_FOUNDER_AI_CONFIG,
       ...config,
       geminiApiKey: config.geminiApiKey.trim(),
-      openaiApiKey: config.openaiApiKey.trim(),
-      openrouterApiKey: config.openrouterApiKey.trim(),
       model: config.model.trim() || 'gemini-2.5-flash',
       customSystemPrompt: config.customSystemPrompt.trim(),
     };
@@ -407,39 +397,6 @@ async function callGeminiApi(apiKey: string, model: string, systemPrompt: string
   return reply;
 }
 
-async function callOpenAiCompatibleApi(
-  url: string,
-  apiKey: string,
-  model: string,
-  systemPrompt: string,
-  question: string,
-  extraHeaders: Record<string, string> = {}
-): Promise<string> {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-      ...extraHeaders,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: question },
-      ],
-    }),
-  });
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`API (${res.status}): ${errText.slice(0, 140)}`);
-  }
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const reply = data.choices?.[0]?.message?.content?.trim();
-  if (!reply) throw new Error('Provider returned empty text');
-  return reply;
-}
-
 async function queryConfiguredAiIfAvailable(
   question: string,
   tasks: Task[],
@@ -447,92 +404,40 @@ async function queryConfiguredAiIfAvailable(
   isFounder: boolean
 ): Promise<string | null> {
   const cfg = getFounderAiConfig();
-  const hasAnyKey = Boolean(cfg.openrouterApiKey || cfg.geminiApiKey || cfg.openaiApiKey);
-  if (!hasAnyKey) return null;
+  if (!cfg.geminiApiKey) return null;
 
   const systemPrompt = buildExecutiveSystemPrompt(isEnglish, tasks, cfg, isFounder);
-
-  const tryOpenRouter = async () => {
-    if (!cfg.openrouterApiKey) return null;
-    const model = cfg.model.includes('/') ? cfg.model : `google/${cfg.model}`;
-    return callOpenAiCompatibleApi(
-      'https://openrouter.ai/api/v1/chat/completions',
-      cfg.openrouterApiKey,
-      model,
-      systemPrompt,
-      question,
-      { 'X-Title': 'Mudeeri AI' }
-    );
-  };
-
-  const tryOpenAI = async () => {
-    if (!cfg.openaiApiKey) return null;
-    const model = cfg.model.includes('gpt') && !cfg.model.includes('/') ? cfg.model : 'gpt-4o-mini';
-    return callOpenAiCompatibleApi('https://api.openai.com/v1/chat/completions', cfg.openaiApiKey, model, systemPrompt, question);
-  };
-
-  const tryGemini = async () => {
-    if (!cfg.geminiApiKey) return null;
-    return callGeminiApi(cfg.geminiApiKey, cfg.model, systemPrompt, question);
-  };
-
   try {
-    if (cfg.provider === 'openrouter') return await tryOpenRouter();
-    if (cfg.provider === 'openai') return await tryOpenAI();
-    if (cfg.provider === 'gemini') return await tryGemini();
-
-    return (await tryOpenRouter()) || (await tryGemini()) || (await tryOpenAI());
+    return await callGeminiApi(cfg.geminiApiKey, cfg.model, systemPrompt, question);
   } catch {
     return null;
   }
 }
 
-/** Tests the currently configured Founder API key directly and returns live status + sample reply. */
+/** Tests the Founder Google Gemini API key directly and returns live status + sample reply. */
 export async function testFounderAiConnection(
   configOverride?: FounderAiConfig
 ): Promise<{ ok: boolean; providerUsed: string; message: string }> {
   const cfg = configOverride || getFounderAiConfig();
-  const prompt = 'أجب بجملة عربية قصيرة جداً: هل اتصال الذكاء الاصطناعي لمديري يعمل بنجاح؟';
-  const sys = 'You are Mudeeri AI connectivity test. Reply in one short sentence.';
+  const prompt = 'أجب بجملة عربية قصيرة جداً: هل اتصال Google Gemini في تطبيق مديري يعمل بنجاح؟';
+  const sys = 'You are Mudeeri Gemini AI connectivity test. Reply in one short sentence.';
 
   try {
-    if ((cfg.provider === 'openrouter' || cfg.provider === 'auto') && cfg.openrouterApiKey.trim()) {
-      const model = cfg.model.includes('/') ? cfg.model : `google/${cfg.model || 'gemini-2.5-flash'}`;
-      const text = await callOpenAiCompatibleApi(
-        'https://openrouter.ai/api/v1/chat/completions',
-        cfg.openrouterApiKey.trim(),
-        model,
-        sys,
-        prompt,
-        { 'X-Title': 'Mudeeri AI' }
-      );
-      return { ok: true, providerUsed: `OpenRouter (${model})`, message: text };
+    if (!cfg.geminiApiKey.trim()) {
+      return {
+        ok: false,
+        providerUsed: 'Google Gemini',
+        message: 'أدخل مفتاح Google Gemini API Key أولاً ثم اضغط اختبار.',
+      };
     }
-    if ((cfg.provider === 'gemini' || cfg.provider === 'auto') && cfg.geminiApiKey.trim()) {
-      const text = await callGeminiApi(cfg.geminiApiKey.trim(), cfg.model || 'gemini-2.5-flash', sys, prompt);
-      return { ok: true, providerUsed: `Google Gemini (${cfg.model || 'gemini-2.5-flash'})`, message: text };
-    }
-    if ((cfg.provider === 'openai' || cfg.provider === 'auto') && cfg.openaiApiKey.trim()) {
-      const model = cfg.model.includes('gpt') && !cfg.model.includes('/') ? cfg.model : 'gpt-4o-mini';
-      const text = await callOpenAiCompatibleApi(
-        'https://api.openai.com/v1/chat/completions',
-        cfg.openaiApiKey.trim(),
-        model,
-        sys,
-        prompt
-      );
-      return { ok: true, providerUsed: `OpenAI (${model})`, message: text };
-    }
-    return {
-      ok: false,
-      providerUsed: 'none',
-      message: 'أدخل مفتاح API واحد على الأقل (Gemini أو OpenAI أو OpenRouter) ثم اضغط اختبار.',
-    };
+    const modelName = cfg.model.trim() || 'gemini-2.5-flash';
+    const text = await callGeminiApi(cfg.geminiApiKey.trim(), modelName, sys, prompt);
+    return { ok: true, providerUsed: `Google Gemini (${modelName})`, message: text };
   } catch (err) {
     return {
       ok: false,
-      providerUsed: cfg.provider,
-      message: err instanceof Error ? err.message : 'فشل الاتصال بمزود الذكاء الاصطناعي',
+      providerUsed: 'Google Gemini',
+      message: err instanceof Error ? err.message : 'فشل الاتصال بـ Google Gemini',
     };
   }
 }

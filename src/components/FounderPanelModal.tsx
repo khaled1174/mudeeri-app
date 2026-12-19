@@ -27,13 +27,11 @@ import {
 import { isFounderCodeMatch } from '../utils/security';
 import {
   FounderAiConfig,
-  FounderAiProvider,
   generateFounderExecutiveBriefing,
   getFounderAiConfig,
   saveFounderAiConfig,
   testFounderAiConnection,
 } from '../utils/universalAi';
-import { getNeuralTtsKeys, saveNeuralTtsKeys } from '../utils/speechSynthesis';
 import { getRegisteredContacts } from '../utils/emailOtp';
 import { playClickSound, playStreakSound } from '../utils/soundEffects';
 
@@ -70,9 +68,7 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
   const [unlockError, setUnlockError] = useState('');
 
   const [aiConfig, setAiConfig] = useState<FounderAiConfig>(() => getFounderAiConfig());
-  const [openaiTtsKey, setOpenaiTtsKey] = useState(() => getNeuralTtsKeys().openaiApiKey || '');
-  const [elevenTtsKey, setElevenTtsKey] = useState(() => getNeuralTtsKeys().elevenlabsApiKey || '');
-  const [showKeys, setShowKeys] = useState(false);
+  const [showKey, setShowKey] = useState(false);
 
   const [saveFeedback, setSaveFeedback] = useState('');
   const [testing, setTesting] = useState(false);
@@ -110,15 +106,11 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
   const handleSaveAiSettings = (e: React.FormEvent) => {
     e.preventDefault();
     saveFounderAiConfig(aiConfig);
-    saveNeuralTtsKeys({
-      openaiApiKey: openaiTtsKey.trim() || undefined,
-      elevenlabsApiKey: elevenTtsKey.trim() || undefined,
-    });
     playStreakSound();
     setSaveFeedback(
       isEn
-        ? 'API Keys and Founder AI settings saved securely in this browser.'
-        : 'تم حفظ مفاتيح الـ API وإعدادات ذكاء المؤسس بنجاح!'
+        ? 'Google Gemini API Key and Founder AI settings saved securely!'
+        : 'تم حفظ مفتاح Google Gemini وإعدادات ذكاء المؤسس بنجاح!'
     );
     setTimeout(() => setSaveFeedback(''), 3500);
   };
@@ -189,9 +181,7 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
   };
 
   const contacts = getRegisteredContacts();
-  const hasAnyAiKey = Boolean(
-    aiConfig.geminiApiKey.trim() || aiConfig.openaiApiKey.trim() || aiConfig.openrouterApiKey.trim()
-  );
+  const hasGeminiKey = Boolean(aiConfig.geminiApiKey.trim());
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
@@ -211,8 +201,8 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
               </h2>
               <p className="text-[11px] text-slate-400">
                 {isEn
-                  ? 'Manage AI API keys, Founder-only tools, and subscriber insights'
-                  : 'إدارة مفاتيح الذكاء الاصطناعي (API Key)، الميزات الحصرية للمؤسس، ومعاينة الباقات'}
+                  ? 'Google Gemini API Key setup, Founder-only tools, and subscriber insights'
+                  : 'إدارة مفتاح Google Gemini API، الميزات الحصرية للمؤسس، ومعاينة الباقات'}
               </p>
             </div>
           </div>
@@ -235,8 +225,8 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
             </h3>
             <p className="text-xs text-slate-400 leading-relaxed">
               {isEn
-                ? 'Enter the Founder secret code to unlock API Key configuration and Founder-only tools.'
-                : 'أدخل كود المؤسس لفتح لوحة التحكم الخاصة وإضافة مفتاح الـ API واستخدام الميزات الحصرية.'}
+                ? 'Enter the Founder secret code to unlock Google Gemini API setup and Founder-only tools.'
+                : 'أدخل كود المؤسس لفتح لوحة التحكم الخاصة وإضافة مفتاح Gemini واستخدام الميزات الحصرية.'}
             </p>
             <input
               type="password"
@@ -260,7 +250,7 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
             {/* Navigation Tabs */}
             <div className="grid grid-cols-3 gap-2 mb-5 bg-slate-950/70 p-1.5 rounded-2xl border border-white/10">
               {[
-                { id: 'ai' as FounderTab, icon: KeyRound, labelAr: 'الذكاء و الـ API Key', labelEn: 'AI & API Key' },
+                { id: 'ai' as FounderTab, icon: KeyRound, labelAr: 'Gemini و الـ API Key', labelEn: 'Gemini API Key' },
                 { id: 'exclusives' as FounderTab, icon: Wand2, labelAr: 'ميزات المؤسس', labelEn: 'Founder Tools' },
                 { id: 'users' as FounderTab, icon: Users, labelAr: 'المشتركون والدفع', labelEn: 'Users & Billing' },
               ].map((tab) => {
@@ -287,7 +277,7 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
               })}
             </div>
 
-            {/* TAB 1: AI & API KEY */}
+            {/* TAB 1: GOOGLE GEMINI ONLY */}
             {activeTab === 'ai' && (
               <form onSubmit={handleSaveAiSettings} className="space-y-4">
                 <div className="p-3.5 rounded-2xl bg-slate-950/75 border border-sky-400/25 flex items-center justify-between gap-2">
@@ -295,81 +285,37 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
                     <Cpu className="w-5 h-5 text-sky-400" />
                     <div>
                       <div className="text-xs font-bold text-white">
-                        {isEn ? 'AI Engine Status' : 'حالة محرك الذكاء الاصطناعي'}
+                        {isEn ? 'Google Gemini Status' : 'حالة ذكاء Google Gemini'}
                       </div>
                       <div className="text-[11px] text-slate-400">
-                        {hasAnyAiKey
+                        {hasGeminiKey
                           ? isEn
-                            ? `Connected with custom Founder API Key (${aiConfig.model})`
-                            : `مربوط بمفتاح API الخاص بك (${aiConfig.model})`
+                            ? `Connected with Founder Gemini API Key (${aiConfig.model})`
+                            : `مربوط بمفتاح Gemini الخاص بك (${aiConfig.model})`
                           : isEn
-                            ? 'Using free fallback mode until you add your API Key below'
-                            : 'يعمل بالوضع المجاني الاحتياطي — أضف مفتاح الـ API بالأسفل لتفعيل ذكائك المباشر'}
+                            ? 'Add your Google Gemini API Key below to activate live Gemini responses'
+                            : 'أضف مفتاح Google Gemini API Key بالأسفل لتشغيل Gemini مباشرة'}
                       </div>
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setShowKeys((s) => !s)}
+                    onClick={() => setShowKey((s) => !s)}
                     className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-[11px] text-slate-300 flex items-center gap-1 cursor-pointer hover:text-white"
                   >
-                    {showKeys ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    <span>{showKeys ? (isEn ? 'Hide' : 'إخفاء') : isEn ? 'Show' : 'إظهار'}</span>
+                    {showKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    <span>{showKey ? (isEn ? 'Hide' : 'إخفاء') : isEn ? 'Show' : 'إظهار'}</span>
                   </button>
                 </div>
 
-                {/* Provider & Model */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                      {isEn ? 'Preferred AI Provider' : 'مزود الذكاء الاصطناعي النشط'}
-                    </label>
-                    <select
-                      value={aiConfig.provider}
-                      onChange={(e) =>
-                        setAiConfig((c) => ({ ...c, provider: e.target.value as FounderAiProvider }))
-                      }
-                      className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white outline-none focus:border-sky-400"
-                    >
-                      <option value="auto">{isEn ? 'Auto (Detect Saved Key)' : 'تلقائي (حسب المفتاح المحفوظ)'}</option>
-                      <option value="gemini">Google Gemini (AIzaSy...)</option>
-                      <option value="openai">OpenAI ChatGPT (sk-...)</option>
-                      <option value="openrouter">OpenRouter Unified (GPT + Claude + Gemini)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                      {isEn ? 'Model ID' : 'اسم الموديل (Model)'}
-                    </label>
-                    <input
-                      dir="ltr"
-                      list="founder-model-presets"
-                      value={aiConfig.model}
-                      onChange={(e) => setAiConfig((c) => ({ ...c, model: e.target.value }))}
-                      placeholder="gemini-2.5-flash"
-                      className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono outline-none focus:border-sky-400"
-                    />
-                    <datalist id="founder-model-presets">
-                      <option value="gemini-2.5-flash" />
-                      <option value="gemini-2.5-pro" />
-                      <option value="gpt-4o-mini" />
-                      <option value="gpt-4o" />
-                      <option value="openai/gpt-6.2-sol" />
-                      <option value="anthropic/claude-sonnet-5.5" />
-                      <option value="google/gemini-4-hydrogen" />
-                    </datalist>
-                  </div>
-                </div>
-
-                {/* API Key Fields */}
-                <div className="space-y-2.5 p-3.5 rounded-2xl bg-slate-950/60 border border-white/10">
+                {/* Single Google Gemini API Key + Model Selector */}
+                <div className="space-y-3 p-3.5 rounded-2xl bg-slate-950/60 border border-white/10">
                   <div>
                     <label className="block text-[11px] font-bold text-sky-300 mb-1">
                       Google Gemini API Key
                     </label>
                     <input
-                      type={showKeys ? 'text' : 'password'}
+                      type={showKey ? 'text' : 'password'}
                       dir="ltr"
                       value={aiConfig.geminiApiKey}
                       onChange={(e) => setAiConfig((c) => ({ ...c, geminiApiKey: e.target.value }))}
@@ -378,69 +324,26 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="block text-[11px] font-bold text-emerald-300 mb-1">
-                        OpenAI API Key (ChatGPT)
-                      </label>
-                      <input
-                        type={showKeys ? 'text' : 'password'}
-                        dir="ltr"
-                        value={aiConfig.openaiApiKey}
-                        onChange={(e) => setAiConfig((c) => ({ ...c, openaiApiKey: e.target.value }))}
-                        placeholder="sk-..."
-                        className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono outline-none focus:border-emerald-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-amber-300 mb-1">
-                        OpenRouter API Key (كل النماذج)
-                      </label>
-                      <input
-                        type={showKeys ? 'text' : 'password'}
-                        dir="ltr"
-                        value={aiConfig.openrouterApiKey}
-                        onChange={(e) => setAiConfig((c) => ({ ...c, openrouterApiKey: e.target.value }))}
-                        placeholder="sk-or-v1-..."
-                        className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono outline-none focus:border-amber-400"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-800/80">
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 mb-1">
-                        OpenAI Voice TTS Key ({isEn ? 'Optional' : 'اختياري للصوت'})
-                      </label>
-                      <input
-                        type={showKeys ? 'text' : 'password'}
-                        dir="ltr"
-                        value={openaiTtsKey}
-                        onChange={(e) => setOpenaiTtsKey(e.target.value)}
-                        placeholder="sk-..."
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 px-3 py-1.5 text-[11px] text-white font-mono outline-none focus:border-sky-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 mb-1">
-                        ElevenLabs Voice Key ({isEn ? 'Optional' : 'اختياري للصوت'})
-                      </label>
-                      <input
-                        type={showKeys ? 'text' : 'password'}
-                        dir="ltr"
-                        value={elevenTtsKey}
-                        onChange={(e) => setElevenTtsKey(e.target.value)}
-                        placeholder="xi-..."
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 px-3 py-1.5 text-[11px] text-white font-mono outline-none focus:border-sky-400"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      {isEn ? 'Gemini Model' : 'إصدار نموذج Gemini'}
+                    </label>
+                    <select
+                      value={aiConfig.model}
+                      onChange={(e) => setAiConfig((c) => ({ ...c, model: e.target.value }))}
+                      className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white font-mono outline-none focus:border-sky-400"
+                    >
+                      <option value="gemini-2.5-flash">gemini-2.5-flash (سريع ومتوازن — موصى به)</option>
+                      <option value="gemini-2.5-pro">gemini-2.5-pro (تفكير وتحليل عميق)</option>
+                      <option value="gemini-2.0-flash">gemini-2.0-flash (سريع ومجرب)</option>
+                    </select>
                   </div>
                 </div>
 
                 {/* Custom Founder System Prompt & Unrestricted Toggle */}
                 <div className="space-y-2">
                   <label className="block text-[11px] font-bold text-slate-300">
-                    {isEn ? 'Founder Custom AI Instructions (System Prompt)' : 'تعليمات خاصة للمدير الذكي (توجيه المؤسس)'}
+                    {isEn ? 'Founder Custom Gemini Instructions' : 'تعليمات خاصة لـ Gemini (توجيه المؤسس)'}
                   </label>
                   <textarea
                     rows={2}
@@ -462,8 +365,8 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
                     />
                     <span>
                       {isEn
-                        ? 'Founder Exclusive: Unlock full AI answers (disable coding/topic filters for Founder)'
-                        : 'ميزة حصرية للمؤسس: فتح الذكاء الاصطناعي الشامل بدون قيود البرمجة للمؤسس فقط'}
+                        ? 'Founder Exclusive: Unlock full Gemini answers without topic restrictions'
+                        : 'ميزة حصرية للمؤسس: فتح ذكاء Gemini الشامل بدون قيود البرمجة للمؤسس فقط'}
                     </span>
                   </label>
                 </div>
@@ -496,7 +399,7 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
                     className="flex-1 btn-gold py-2.5 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Save className="w-4 h-4" />
-                    <span>{isEn ? 'Save API Key & Settings' : 'حفظ مفتاح الـ API والإعدادات'}</span>
+                    <span>{isEn ? 'Save Gemini Key & Settings' : 'حفظ مفتاح Gemini والإعدادات'}</span>
                   </button>
                   <button
                     type="button"
@@ -505,7 +408,7 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
                     className="px-4 py-2.5 rounded-xl border border-sky-400/40 bg-sky-500/15 text-sky-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-sky-500/25 disabled:opacity-50"
                   >
                     <Zap className="w-4 h-4" />
-                    <span>{testing ? (isEn ? 'Testing...' : 'جاري الاختبار...') : isEn ? 'Test API Key' : 'اختبار الـ API'}</span>
+                    <span>{testing ? (isEn ? 'Testing...' : 'جاري الاختبار...') : isEn ? 'Test Gemini' : 'اختبار Gemini'}</span>
                   </button>
                 </div>
               </form>
@@ -514,18 +417,17 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
             {/* TAB 2: FOUNDER EXCLUSIVES */}
             {activeTab === 'exclusives' && (
               <div className="space-y-4">
-                {/* AI Briefing Card */}
                 <div className="p-4 rounded-2xl bg-slate-950/75 border border-amber-400/30 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-bold text-amber-300 flex items-center gap-1.5">
                         <Sparkles className="w-4 h-4" />
-                        <span>{isEn ? 'Founder AI Executive Briefing' : 'الموجز التنفيذي الذكي للمؤسس'}</span>
+                        <span>{isEn ? 'Founder Gemini Executive Briefing' : 'الموجز التنفيذي الذكي للمؤسس (Gemini)'}</span>
                       </h3>
                       <p className="text-[11px] text-slate-400 mt-0.5">
                         {isEn
-                          ? 'Uses your Founder API Key to analyze all pending tasks and strategic goals.'
-                          : 'يحلل مهامك وأهدافك الحالية بمفتاحك ويعطيك خطة عمل تنفيذية فورية.'}
+                          ? 'Uses your Gemini API Key to analyze all pending tasks and strategic goals.'
+                          : 'يحلل مهامك وأهدافك الحالية بمفتاح Gemini ويعطيك خطة عمل تنفيذية فورية.'}
                       </p>
                     </div>
                     <button
@@ -545,7 +447,6 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
                   )}
                 </div>
 
-                {/* Plan Preview Switcher */}
                 <div className="p-4 rounded-2xl bg-slate-950/75 border border-white/10 space-y-2.5">
                   <h3 className="text-xs font-bold text-sky-300">
                     {isEn ? 'Founder Plan Preview Mode' : 'معاينة باقات المشتركين (للمؤسس فقط)'}
@@ -578,7 +479,6 @@ export const FounderPanelModal: React.FC<FounderPanelModalProps> = ({
                   </div>
                 </div>
 
-                {/* Full JSON Backup */}
                 <div className="p-4 rounded-2xl bg-slate-950/75 border border-white/10 flex items-center justify-between gap-3">
                   <div>
                     <div className="text-xs font-bold text-white">
