@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">مدير أعمالي الذكي</string>
+    <string name="title_activity_main">مدير أعمالي الذكي</string>
+    <string name="package_name">com.mudeeri.app</string>
+    <string name="custom_url_scheme">com.mudeeri.app</string>
+</resources>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <title>قياديكس | مدير أعمالي الذكي — Qiyadix AI Executive Suite</title>
+    <meta name="description" content="قياديكس (Qiyadix) — تطبيق مدير أعمالي الذكي لإدارة المواعيد والمهام والاجتماعات وربط البريد وواتساب بالذكاء الاصطناعي الصوتي. ابحث عن قياديكس أو Qiyadix للدخول المباشر." />
+    <meta name="keywords" content="قياديكس, Qiyadix, تطبيق قياديكس, قياديكس مدير أعمالي, مدير أعمالي الذكي, مساعد تنفيذي ذكي, Mudeeri AI" />
+    <meta name="author" content="قياديكس — فريق مدير أعمالي الذكي" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://khaled1174.github.io/mudeeri/" />
+
+    <!-- Open Graph / WhatsApp / Telegram / Search Previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="قياديكس | Qiyadix" />
+    <meta property="og:title" content="قياديكس (Qiyadix) | مدير أعمالي الذكي" />
+    <meta property="og:description" content="تطبيق قياديكس التنفيذي بالذكاء الاصطناعي الصوتي لتنظيم جدولك ورسائل Gmail وواتساب. ابحث في جوجل: قياديكس أو Qiyadix." />
+    <meta property="og:url" content="https://khaled1174.github.io/mudeeri/" />
+    <meta property="og:image" content="https://khaled1174.github.io/mudeeri/app-avatar-512.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="قياديكس (Qiyadix) | مدير أعمالي الذكي" />
+    <meta name="twitter:description" content="المساعد التنفيذي الذكي بالذكاء الاصطناعي الصوتي — ابحث باسم قياديكس أو Qiyadix." />
+    <meta name="twitter:image" content="https://khaled1174.github.io/mudeeri/app-avatar-512.png" />
+
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#050814" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/svg+xml" href="./app-avatar.svg" />
+    <link rel="apple-touch-icon" href="./app-avatar-192.png" />
+
+    <!-- Structured Data for Google Search (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "قياديكس | مدير أعمالي الذكي",
+        "alternateName": ["قياديكس", "Qiyadix", "تطبيق قياديكس", "Qiyadix AI"],
+        "url": "https://khaled1174.github.io/mudeeri/",
+        "image": "https://khaled1174.github.io/mudeeri/app-avatar-512.png",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web, Android, Windows",
+        "inLanguage": ["ar", "en"],
+        "description": "منصة قياديكس (Qiyadix) التنفيذية لإدارة الأعمال والمواعيد والاجتماعات بالذكاء الاصطناعي الصوتي وربط البريد وواتساب."
+      }
+    </script>
+
+    <!-- Security Headers & Hardened Content Security Policy (CSP) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; media-src 'self' blob: data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://api.emailjs.com https://gmail.googleapis.com https://accounts.google.com https://wa.me https://text.pollinations.ai https://ar.wikipedia.org https://en.wikipedia.org https://api.duckduckgo.com https://generativelanguage.googleapis.com https://api.openai.com https://api.elevenlabs.io https://*; worker-src 'self' blob:; base-uri 'self'; form-action 'self' https://mail.google.com;" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#050814] text-slate-100 antialiased selection:bg-sky-400/30 selection:text-sky-200 overflow-x-clip">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
